@@ -1,0 +1,19 @@
+﻿<Window x:Class="listakgyakorlas.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:listakgyakorlas"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid>
+        <ComboBox x:Name="cmbszinek" HorizontalAlignment="Left" Margin="124,38,0,0" VerticalAlignment="Top" Width="120" SelectionChanged="cmbszinekselectionchanged"/>
+        <Label x:Name="lblszin" Content="" HorizontalAlignment="Left" Margin="273,42,0,0" VerticalAlignment="Top" Height="34" Width="113"/>
+        <ListBox x:Name="lbgyumolcsok" d:ItemsSource="{d:SampleData ItemCount=5}" Margin="124,200,518,80" SelectionMode="Multiple"/>
+        <TextBox x:Name="tbUj" HorizontalAlignment="Left" Margin="308,200,0,0" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="120" Height="77"/>
+        <Button x:Name="btnfelvitel" Content="felvitel" HorizontalAlignment="Left" Margin="308,293,0,0" VerticalAlignment="Top" Height="29" Width="120" Click="btnfelvitel_Click"/>
+        <Button x:Name="btntörlés" Content="törlés" HorizontalAlignment="Left" Margin="308,339,0,0" VerticalAlignment="Top" Height="42" Width="120" Click="btntörlés_Click"/>
+
+
+    </Grid>
+</Window>
