@@ -9,59 +9,124 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace listakgyakorlas
+namespace folyojatek
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
-        List<string> gyumolcsok = new List<string> { "alma", "körte", "barack", "banán", "dinnye" };
+        List<string> baloldal = new List<string> { "Káposzta", "Kecske", "Farkas", "Gazda" };
+        List<string> jobboldal = new List<string>();
+        bool g_bal = true;
+
         public MainWindow()
         {
             InitializeComponent();
-            List<string> szinek = new List<string> { "piros","zöld","kek"};
-            cmbszinek.ItemsSource = szinek;
-
-            
-            lbgyumolcsok.ItemsSource = gyumolcsok;
-
+            UpdateUI();
         }
 
-        private void cmbszinekselectionchanged(object sender, SelectionChangedEventArgs e)
+        void UpdateUI()
         {
-            if (cmbszinek.SelectedItem != null)
+            LeftList.ItemsSource = null;
+            LeftList.ItemsSource = baloldal;
+            RightList.ItemsSource = null;
+            RightList.ItemsSource = jobboldal;
+
+            BtnToRight.IsEnabled = g_bal;
+            BtnToLeft.IsEnabled = !g_bal;
+        }
+
+        private void BtnToRight_Click(object sender, RoutedEventArgs e)
+        {
+            Move(g_baloldalonvn: true);
+        }
+
+        private void BtnToLeft_Click(object sender, RoutedEventArgs e)
+        {
+            Move(g_baloldalonvn: false);
+        }
+
+        void Move(bool g_baloldalonvn)
+        {
+            List<string> fromSide = g_baloldalonvn ? baloldal : jobboldal;
+            List<string> toSide = g_baloldalonvn ? jobboldal : baloldal;
+
+            string selectedItem = null;
+            if (g_baloldalonvn)
+                selectedItem = (string)LeftList.SelectedItem;
+            else
+                selectedItem = (string)RightList.SelectedItem;
+
+            if (selectedItem == "Gazda")
             {
-                lblszin.Content = cmbszinek.SelectedItem.ToString();
+                MessageBox.Show("Nem mozgathatod csak a gazdát. Válassz egy tárgyat, vagy ne válassz semmit!");
+                return;
             }
-        }
 
-        private void btnfelvitel_Click(object sender, RoutedEventArgs e)
-        {
-            string ujElem = tbUj.Text.Trim();
-            if (!string.IsNullOrEmpty(ujElem) && !gyumolcsok.Contains(ujElem))
+            if (selectedItem == null)
             {
-                gyumolcsok.Add(ujElem);
-                lbgyumolcsok.Items.Refresh();
-                tbUj.Clear();
+                if (!fromSide.Contains("Gazda"))
+                {
+                    MessageBox.Show("A gazda nincs ezen az oldalon.");
+                    return;
+                }
+                fromSide.Remove("Gazda");
+                toSide.Add("Gazda");
             }
             else
             {
-                MessageBox.Show("Az elem üres vagy már létezik a listában.");
+                if (!fromSide.Contains("Gazda") || !fromSide.Contains(selectedItem))
+                {
+                    MessageBox.Show("Nem mozgatható a kiválasztott elem.");
+                    return;
+                }
+                fromSide.Remove("Gazda");
+                fromSide.Remove(selectedItem);
+                toSide.Add("Gazda");
+                toSide.Add(selectedItem);
+            }
+
+            g_bal = !g_bal;
+            UpdateUI();
+
+            if (IsGameLost())
+            {
+                MessageBox.Show("Játék vége, valaki megette a másikat!");
+                Ujjatek();
+                return;
+            }
+            if (Megnyerve())
+            {
+                MessageBox.Show("Gratulálok, megnyerted a játékot!");
+                Ujjatek();
+                return;
             }
         }
 
-        private void btntörlés_Click(object sender, RoutedEventArgs e)
+        bool IsGameLost()
         {
-            if (lbgyumolcsok.SelectedItem != null)
+            if (!baloldal.Contains("Gazda"))
             {
-                gyumolcsok.Remove(lbgyumolcsok.SelectedItem.ToString());
-                lbgyumolcsok.Items.Refresh();
+                if (baloldal.Contains("Kecske") && baloldal.Contains("Káposzta")) return true;
+                if (baloldal.Contains("Farkas") && baloldal.Contains("Kecske")) return true;
             }
-            else
+            if (!jobboldal.Contains("Gazda"))
             {
-                MessageBox.Show("Nincs kiválasztva elem a törléshez.");
+                if (jobboldal.Contains("Kecske") && jobboldal.Contains("Káposzta")) return true;
+                if (jobboldal.Contains("Farkas") && jobboldal.Contains("Kecske")) return true;
             }
+            return false;
+        }
+
+        bool Megnyerve()
+        {
+            return jobboldal.Contains("Káposzta") && jobboldal.Contains("Kecske") && jobboldal.Contains("Farkas");
+        }
+
+        void Ujjatek()
+        {
+            baloldal = new List<string> { "Káposzta", "Kecske", "Farkas", "Gazda" };
+            jobboldal = new List<string>();
+            g_bal = true;
+            UpdateUI();
         }
     }
 }
